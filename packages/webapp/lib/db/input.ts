@@ -142,6 +142,10 @@ export function isPlannerState(v: unknown): v is PlannerState {
     if (!Array.isArray(v.credit) || v.credit.length > 50) return false
     for (const e of v.credit) {
       if (!isObj(e) || typeof e.creditPoints !== "number") return false
+      // 0 is an exemption without credit; below 0 is never real.
+      // Decimals pass: the dialog used to allow them, and rejecting one
+      // would stop an older plan from saving at all.
+      if (!Number.isFinite(e.creditPoints) || e.creditPoints < 0) return false
       if (e.code !== null && typeof e.code !== "string") return false
       if (!optional(e.label, "string")) return false
     }

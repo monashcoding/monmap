@@ -145,9 +145,18 @@ export interface PlannerPrerequisiteWaiver {
  *     ("24 points of unspecified elective credit from Deakin"). It
  *     moves the credit-point total and nothing else, because there is
  *     no unit to reason about.
+ *
+ * A specified entry can have 0 credit points: an exemption the student
+ * wasn't credited for, such as ENG1090 after VCE Specialist Maths. It
+ * meets prerequisites and requirements but adds nothing to the total,
+ * so the student still has to make up the points elsewhere.
  */
 export interface PlannerCreditEntry {
   code: string | null
+  /**
+   * A whole number, 0 or more. Older plans can hold decimals, which the
+   * credit dialog used to allow.
+   */
   creditPoints: number
   /** Free-text provenance, e.g. "VCE Algorithmics", "Deakin transfer". */
   label?: string

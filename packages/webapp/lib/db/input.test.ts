@@ -121,6 +121,16 @@ test("isPlannerState accepts real plans", () => {
     isPlannerState(plan({ credit: undefined, campus: undefined })),
     true
   )
+  // An exemption without credit, like ENG1090 after Specialist Maths.
+  assert.equal(
+    isPlannerState(plan({ credit: [{ code: "ENG1090", creditPoints: 0 }] })),
+    true
+  )
+  // The dialog used to allow decimals, and those plans must still save.
+  assert.equal(
+    isPlannerState(plan({ credit: [{ code: null, creditPoints: 6.5 }] })),
+    true
+  )
   // Early plans hold booleans in selectedAos.
   assert.equal(isPlannerState(plan({ selectedAos: { major: true } })), true)
   // Unknown keys are kept, so a field added later is not refused.
@@ -151,6 +161,14 @@ test("isPlannerState rejects malformed plans", () => {
   )
   assert.equal(
     isPlannerState(plan({ credit: [{ code: 1, creditPoints: 6 }] })),
+    false
+  )
+  assert.equal(
+    isPlannerState(plan({ credit: [{ code: "ENG1090", creditPoints: -6 }] })),
+    false
+  )
+  assert.equal(
+    isPlannerState(plan({ credit: [{ code: null, creditPoints: Infinity }] })),
     false
   )
   assert.equal(

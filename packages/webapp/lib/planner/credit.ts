@@ -41,6 +41,19 @@ export function creditPointsFromCredit(
   return total
 }
 
+/**
+ * Credit points typed into the credit dialog: a whole number, 0 or
+ * more, or null. 0 is an exemption without credit, such as ENG1090
+ * after VCE Specialist Maths: it meets prerequisites and requirements
+ * but adds no points. Digits only, because Number() also reads "",
+ * "6.5", "1e1" and "0x10".
+ */
+export function parseCreditPoints(text: string): number | null {
+  const t = text.trim()
+
+  return /^\d+$/.test(t) ? Number(t) : null
+}
+
 /** Human label for one entry, for the credit list and its remove button. */
 export function creditEntryLabel(entry: PlannerCreditEntry): string {
   if (entry.code) return entry.code

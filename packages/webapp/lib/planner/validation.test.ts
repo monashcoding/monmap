@@ -430,6 +430,23 @@ test("credit: a credited prerequisite satisfies a unit in year 1", () => {
   assert.deepEqual(v.errors, [], "credit counts as completed before year 1")
 })
 
+test("credit: a 0cp exemption still satisfies the prerequisite", () => {
+  // Specialist Maths exempts ENG1090 without crediting its points.
+  const state = planState([{ S1: ["ENG1005"] }], {
+    credit: [{ code: "ENG1090", creditPoints: 0, label: "Specialist Maths" }],
+  })
+  const units = new Map([["ENG1005", unit("ENG1005")]])
+  const offerings = new Map([["ENG1005", [offering("ENG1005", "S1")]]])
+
+  const out = validatePlan(
+    state,
+    units,
+    offerings,
+    prereqOn("ENG1005", "ENG1090")
+  )
+  assert.deepEqual(out.get(keyFor(0, 0, "ENG1005"))?.errors, [])
+})
+
 test("credit: without the credit the same plan still errors", () => {
   // Guards the test above against passing for the wrong reason.
   const state = planState([{ S1: ["FIT1008"] }])

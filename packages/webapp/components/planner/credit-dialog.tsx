@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { creditEntryLabel } from "@/lib/planner/credit"
+import { creditEntryLabel, parseCreditPoints } from "@/lib/planner/credit"
 import { cn } from "@/lib/utils"
 
 import { usePlanner } from "./planner-context"
@@ -49,18 +49,29 @@ export function CreditDialog({
 
   const trimmedCode = code.trim().toUpperCase()
   const codeLooksValid = trimmedCode === "" || UNIT_CODE.test(trimmedCode)
-  const creditPoints = Number(points)
-  const pointsValid = Number.isFinite(creditPoints) && creditPoints > 0
+  const creditPoints = parseCreditPoints(points)
+  const pointsValid = creditPoints !== null
+
+  // With no unit code, 0 points would change nothing.
+  const emptyBlock = creditPoints === 0 && trimmedCode === ""
+
   const duplicate =
     trimmedCode !== "" && entries.some((e) => e.code === trimmedCode)
+
   // The reducer drops credit for a unit that is already placed in the
   // plan (the placement is the more specific statement), so say so here
   // instead of letting the button appear to do nothing.
   const alreadyPlanned = trimmedCode !== "" && plannedCodes.has(trimmedCode)
-  const canAdd = codeLooksValid && pointsValid && !duplicate && !alreadyPlanned
+
+  const canAdd =
+    codeLooksValid &&
+    pointsValid &&
+    !emptyBlock &&
+    !duplicate &&
+    !alreadyPlanned
 
   function add() {
-    if (!canAdd) return
+    if (!canAdd || creditPoints === null) return
     dispatch({
       type: "add_credit",
       entry: {
@@ -82,7 +93,9 @@ export function CreditDialog({
           <DialogDescription>
             Study you already have credit for. Named units satisfy prerequisites
             and count toward your requirements; credit with no unit code just
-            adds its points to your total.
+            adds its points to your total. Use 0 points for a unit you&apos;re
+            exempt from but not credited with, like ENG1090 after Specialist
+            Maths.
           </DialogDescription>
         </DialogHeader>
 
@@ -145,7 +158,7 @@ export function CreditDialog({
               value={points}
               inputMode="numeric"
               onChange={(e) => setPoints(e.target.value)}
-              aria-invalid={!pointsValid}
+              aria-invalid={!pointsValid || emptyBlock}
               className="h-8 text-xs"
             />
           </div>
@@ -174,12 +187,16 @@ export function CreditDialog({
           </p>
         ) : !pointsValid ? (
           <p className="text-[11px] text-destructive">
-            Enter the credit points as a number above 0.
+            Enter the credit points as a whole number, 0 or more.
           </p>
         ) : !codeLooksValid ? (
           <p className="text-[11px] text-destructive">
             Unit codes look like FIT1045 - leave it blank for credit that
             isn&apos;t tied to a specific unit.
+          </p>
+        ) : emptyBlock ? (
+          <p className="text-[11px] text-destructive">
+            Add a unit code to record an exemption with 0 points.
           </p>
         ) : null}
 
